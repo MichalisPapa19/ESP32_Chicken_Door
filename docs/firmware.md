@@ -145,16 +145,30 @@ Example `GET /api/status`:
 
 ```json
 {
-  "state": "Ανοιχτή",
+  "state": "open",
   "pos": 250,
   "time": "10/12 07:00",
   "approx": false,
-  "event": "10/12 07:00 - Ανοιχτή",
+  "event": { "time": "10/12 07:00", "code": "opened", "args": [] },
   "cfg": { "open": "07:00", "close": "20:00", "travel": 250, "speed": 12 }
 }
 ```
 
-`state` is one of: `Κλειστή` (closed), `Ανοιχτή` (open), `Ανοίγει` (opening), `Κλείνει` (closing), `Κινείται` (jogging), `Σταματημένη` (stopped in between).
+The firmware sends **language-neutral codes**. The page translates them (see [Web UI](#web-ui)).
+
+- `state`: `closed`, `open`, `opening`, `closing`, `moving` (jogging), `stopped` (stopped in between).
+- `time`: local time, or `null` if the clock has never been set.
+- `event`: the last event, or `null` if there is none yet. `event.time` is `null` if the clock was not set at that moment. `event.code` is one of:
+
+| `code` | `args` |
+|---|---|
+| `boot` | reset reason (`power_on`, `reset_button`, `software`, `panic`, `watchdog`, `brownout`, `unknown`), door state |
+| `opening`, `closing`, `stopped`, `closed`, `opened` | — |
+| `closed_position_set` | — |
+| `open_position_set` | travel in mm |
+| `direction_flipped`, `settings_saved`, `clock_set` | — |
+
+The same events are printed on the serial port, e.g. `10/12 07:00 opened` or `-- boot (brownout, closed)`.
 
 Example with `curl` (from a laptop joined to `Kotetsi`):
 
@@ -167,6 +181,8 @@ curl http://192.168.4.1/api/status
 ## Web UI
 
 `web/index.html` is a single page with no external dependencies (vanilla JS and inline CSS), so it works with no internet. PlatformIO embeds it in the firmware (`board_build.embed_txtfiles`). The page polls `/api/status` every 1.5 s.
+
+**Languages: Greek and English.** The **ΕΛ | EN** switch in the header changes the language instantly. The choice is stored in the phone's browser (`localStorage`). On the first visit the page follows the phone's language: Greek if it is Greek, English otherwise. All texts live in the `I18N` table at the top of the script. To add a language, add one more entry with the same keys and a button with `data-lang="…"`.
 
 ## Boot sequence
 

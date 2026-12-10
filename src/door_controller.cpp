@@ -25,21 +25,21 @@ void DoorController::update() {
   store_.savePosition(pos);
 
   if (pos == 0) {
-    log_.add("Κλειστή");
+    log_.add(Event::Closed);
   } else if (pos == openSteps()) {
-    log_.add("Ανοιχτή");
+    log_.add(Event::Opened);
   }
 }
 
 void DoorController::open() {
   if (stepper::isRunning() || stepper::position() == openSteps()) return;
-  log_.add("Άνοιγμα");
+  log_.add(Event::Opening);
   startMove(openSteps(), settings_.speedMmS, DoorMotion::Opening);
 }
 
 void DoorController::close() {
   if (stepper::isRunning() || stepper::position() == 0) return;
-  log_.add("Κλείσιμο");
+  log_.add(Event::Closing);
   startMove(0, settings_.speedMmS, DoorMotion::Closing);
 }
 
@@ -52,7 +52,7 @@ void DoorController::jog(int direction) {
 void DoorController::stop() {
   if (!stepper::isRunning()) return;
   stepper::stop();
-  log_.add("Στοπ");
+  log_.add(Event::Stopped);
 }
 
 bool DoorController::markClosedHere() {
@@ -60,7 +60,7 @@ bool DoorController::markClosedHere() {
   stepper::setPosition(0);
   stepper::disable();
   store_.savePosition(0);
-  log_.add("Ορίστηκε η ΚΛΕΙΣΤΗ θέση");
+  log_.add(Event::ClosedPositionSet);
   return true;
 }
 
@@ -70,7 +70,7 @@ bool DoorController::markOpenHere() {
   if (mm <= config::kTravelMinMm) return false;
   settings_.travelMm = mm;
   store_.save(settings_);
-  log_.add("Ορίστηκε η ΑΝΟΙΧΤΗ θέση: " + String(mm, 0) + " mm");
+  log_.add(Event::OpenPositionSet, String(mm, 0));
   return true;
 }
 
@@ -78,7 +78,7 @@ bool DoorController::toggleDirection() {
   if (stepper::isRunning()) return false;
   settings_.invertDirection = !settings_.invertDirection;
   store_.save(settings_);
-  log_.add("Άλλαξε η φορά του μοτέρ");
+  log_.add(Event::DirectionFlipped);
   return true;
 }
 
@@ -91,17 +91,17 @@ bool DoorController::isOpen() const {
 
 float DoorController::positionMm() const { return stepper::position() / config::kStepsPerMm; }
 
-const char* DoorController::stateText() const {
+const char* DoorController::stateCode() const {
   switch (motion_) {
-    case DoorMotion::Opening: return "Ανοίγει";
-    case DoorMotion::Closing: return "Κλείνει";
-    case DoorMotion::Jogging: return "Κινείται";
+    case DoorMotion::Opening: return "opening";
+    case DoorMotion::Closing: return "closing";
+    case DoorMotion::Jogging: return "moving";
     case DoorMotion::Idle:    break;
   }
   const int32_t pos = stepper::position();
-  if (pos == 0) return "Κλειστή";
-  if (pos == openSteps()) return "Ανοιχτή";
-  return "Σταματημένη";
+  if (pos == 0) return "closed";
+  if (pos == openSteps()) return "open";
+  return "stopped";
 }
 
 int32_t DoorController::openSteps() const {

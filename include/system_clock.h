@@ -34,7 +34,7 @@ class SystemClock {
   /// Τρέχουσα τοπική ώρα σε λεπτά από τα μεσάνυχτα. false αν δεν υπάρχει ώρα.
   bool minuteOfDay(int& out) const;
 
-  /// "ΗΗ/ΜΜ ΩΩ:ΛΛ" ή "χωρίς ώρα".
+  /// "ΗΗ/ΜΜ ΩΩ:ΛΛ", ή κενό αν δεν υπάρχει ώρα.
   String nowText() const;
 
   bool isApproximate() const { return approximate_; }

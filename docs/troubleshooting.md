@@ -45,7 +45,7 @@ With `kHoldOpen = true`, the motor is energised all day while the door is open. 
 
 ## ▲ lowers the door
 
-The cable is wound the other way. Tap **↕ Αλλαγή φοράς μοτέρ** once. The setting is saved.
+The cable is wound the other way. Tap **↕ Reverse motor direction** once. The setting is saved.
 
 ## "Stop" did not stop / the door started moving by itself at power-on
 
@@ -55,9 +55,9 @@ These were early bugs, fixed in the current firmware:
 
 If you see this again, check the reset reason in the serial log: an unexpected reboot looks like a "spontaneous" move.
 
-## The time shows "κατά προσέγγιση" (approximate)
+## The time shows "approximate"
 
-The ESP32 was restarted (power loss) and restored its last saved time. Tap **Ρύθμιση ώρας από το κινητό** (set time from phone).
+The ESP32 was restarted (power loss) and restored its last saved time. Tap **Set time from phone**.
 
 ## Reset reason "brownout"
 

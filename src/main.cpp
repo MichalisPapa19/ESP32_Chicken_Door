@@ -32,17 +32,18 @@ DoorScheduler  scheduler(settings, systemClock, door);
 CaptivePortal  portal;
 WebInterface   web(door, scheduler, settings, store, systemClock, eventLog);
 
-const char* resetReasonText(esp_reset_reason_t reason) {
+/// Κωδικός αιτίας επανεκκίνησης· τη μετάφραση την κάνει η σελίδα.
+const char* resetReasonCode(esp_reset_reason_t reason) {
   switch (reason) {
-    case ESP_RST_POWERON:  return "μπήκε στο ρεύμα";
-    case ESP_RST_EXT:      return "κουμπί EN";
-    case ESP_RST_SW:       return "επανεκκίνηση λογισμικού";
-    case ESP_RST_PANIC:    return "ΣΦΑΛΜΑ ΠΡΟΓΡΑΜΜΑΤΟΣ (panic)";
+    case ESP_RST_POWERON:  return "power_on";
+    case ESP_RST_EXT:      return "reset_button";
+    case ESP_RST_SW:       return "software";
+    case ESP_RST_PANIC:    return "panic";
     case ESP_RST_INT_WDT:
     case ESP_RST_TASK_WDT:
-    case ESP_RST_WDT:      return "ΚΟΛΛΗΣΕ (watchdog)";
-    case ESP_RST_BROWNOUT: return "ΠΤΩΣΗ ΤΑΣΗΣ (brownout)";
-    default:               return "άγνωστο";
+    case ESP_RST_WDT:      return "watchdog";
+    case ESP_RST_BROWNOUT: return "brownout";
+    default:               return "unknown";
   }
 }
 
@@ -65,8 +66,7 @@ void setup() {
 
   web.begin();
 
-  eventLog.add(String("Εκκίνηση (") + resetReasonText(esp_reset_reason()) + ") - " +
-               door.stateText());
+  eventLog.add(Event::Boot, resetReasonCode(esp_reset_reason()), door.stateCode());
 }
 
 void loop() {

@@ -42,6 +42,24 @@ String jsonEscape(const String& in) {
 
 String jsonString(const String& value) { return "\"" + jsonEscape(value) + "\""; }
 
+/// Κενό κείμενο -> null.
+String jsonStringOrNull(const String& value) {
+  return value.length() ? jsonString(value) : String("null");
+}
+
+/// {"time":..,"code":..,"args":[..]} ή null.
+String eventJson(const EventLog& log) {
+  if (!log.hasEntry()) return "null";
+  const LogEntry& e = log.last();
+  String json = "{\"time\":" + jsonStringOrNull(e.time);
+  json += ",\"code\":" + jsonString(eventCode(e.event));
+  json += ",\"args\":[";
+  if (e.arg1.length()) json += jsonString(e.arg1);
+  if (e.arg2.length()) json += "," + jsonString(e.arg2);
+  json += "]}";
+  return json;
+}
+
 bool inRange(float v, float lo, float hi) { return v >= lo && v <= hi; }
 
 }  // namespace
@@ -90,15 +108,15 @@ void WebInterface::handleStatus() {
   String json;
   json.reserve(320);
   json += "{\"state\":";
-  json += jsonString(door_.stateText());
+  json += jsonString(door_.stateCode());
   json += ",\"pos\":";
   json += String(door_.positionMm(), 0);
   json += ",\"time\":";
-  json += jsonString(clock_.nowText());
+  json += jsonStringOrNull(clock_.nowText());
   json += ",\"approx\":";
   json += clock_.isApproximate() ? "true" : "false";
   json += ",\"event\":";
-  json += jsonString(log_.last());
+  json += eventJson(log_);
   json += ",\"cfg\":{\"open\":";
   json += jsonString(timefmt::formatHHMM(settings_.openMinute));
   json += ",\"close\":";
@@ -131,7 +149,7 @@ void WebInterface::handleSettings() {
 
   store_.save(settings_);
   scheduler_.reevaluate();  // ο χρήστης άλλαξε κάτι: εφάρμοσε το ωράριο τώρα
-  log_.add("Αποθηκεύτηκαν ρυθμίσεις");
+  log_.add(Event::SettingsSaved);
   sendOk();
 }
 
@@ -139,7 +157,7 @@ void WebInterface::handleSetTime() {
   const uint32_t epoch = strtoul(server_.arg("epoch").c_str(), nullptr, 10);
   if (clock_.setFromEpoch(epoch, !door_.isMotorRunning())) {
     scheduler_.reevaluate();
-    log_.add("Η ώρα ρυθμίστηκε από το κινητό");
+    log_.add(Event::ClockSet);
   }
   sendOk();
 }

@@ -41,7 +41,8 @@ class DoorController {
   bool        isMoving() const { return motion_ != DoorMotion::Idle; }
   bool        isOpen() const;
   float       positionMm() const;
-  const char* stateText() const;
+  /// "closed", "open", "opening", "closing", "moving" ή "stopped" (ενδιάμεσα).
+  const char* stateCode() const;
 
  private:
   int32_t openSteps() const;

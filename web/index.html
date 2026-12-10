@@ -6,12 +6,16 @@
 <title>Κοτέτσι</title>
 <style>
 body{font-family:system-ui,sans-serif;max-width:480px;margin:auto;padding:12px;background:#f6f4ee;color:#222}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
 h1{font-size:1.4em}
 .card{background:#fff;border-radius:12px;padding:14px;margin:10px 0;box-shadow:0 1px 3px #0002}
 .st{font-size:1.6em;font-weight:700}
 button{font-size:1.1em;padding:12px;border:0;border-radius:10px;margin:4px 0;width:100%;color:#fff}
 .o{background:#2e7d32}.c{background:#c62828}.s{background:#555}.b{background:#1565c0}
 .row{display:flex;gap:6px}.row button{flex:1}
+.lang{display:flex;border:1px solid #bbb;border-radius:8px;overflow:hidden;flex:none}
+.lang button{width:auto;margin:0;padding:6px 10px;font-size:.9em;border-radius:0;background:#fff;color:#555}
+.lang button[aria-pressed="true"]{background:#555;color:#fff}
 label{display:block;margin-top:8px}
 input,select{font-size:1em;padding:6px;width:100%;box-sizing:border-box}
 .w{color:#c62828;font-weight:600}
@@ -19,7 +23,13 @@ small{color:#666}
 </style>
 </head>
 <body>
-<h1>🐔 Πόρτα κοτετσιού</h1>
+<header>
+  <h1 data-i18n="heading">🐔 Πόρτα κοτετσιού</h1>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="el" aria-pressed="true">ΕΛ</button>
+    <button type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+</header>
 
 <div class="card">
   <div class="st" id="st">...</div>
@@ -30,42 +40,173 @@ small{color:#666}
 </div>
 
 <div class="card">
-  <button class="o" onclick="cmd('open')">Άνοιγμα</button>
-  <button class="c" onclick="cmd('close')">Κλείσιμο</button>
-  <button class="s" onclick="cmd('stop')">■ Στοπ</button>
-  <button class="s" onclick="setTime()">Ρύθμιση ώρας από το κινητό</button>
+  <button class="o" onclick="cmd('open')" data-i18n="open">Άνοιγμα</button>
+  <button class="c" onclick="cmd('close')" data-i18n="close">Κλείσιμο</button>
+  <button class="s" onclick="cmd('stop')" data-i18n="stop">■ Στοπ</button>
+  <button class="s" onclick="setTime()" data-i18n="setTime">Ρύθμιση ώρας από το κινητό</button>
 </div>
 
 <div class="card">
-  <b>Βαθμονόμηση</b><br>
-  <small>▼ μέχρι κάτω, ΣΤΟΠ, «Εδώ είναι ΚΛΕΙΣΤΗ». Μετά ▲ μέχρι πάνω, ΣΤΟΠ, «Εδώ είναι ΑΝΟΙΧΤΗ».</small>
+  <b data-i18n="calibration">Βαθμονόμηση</b><br>
+  <small data-i18n="calibrationHelp"></small>
   <div class="row">
-    <button class="b" onclick="jog(1)">▲ Πάνω</button>
-    <button class="s" onclick="cmd('stop')">■ ΣΤΟΠ</button>
-    <button class="b" onclick="jog(-1)">▼ Κάτω</button>
+    <button class="b" onclick="jog(1)" data-i18n="up">▲ Πάνω</button>
+    <button class="s" onclick="cmd('stop')" data-i18n="stopCaps">■ ΣΤΟΠ</button>
+    <button class="b" onclick="jog(-1)" data-i18n="down">▼ Κάτω</button>
   </div>
-  <button class="c" onclick="cmd('setclosed')">Εδώ είναι ΚΛΕΙΣΤΗ</button>
-  <button class="o" onclick="cmd('setopen')">Εδώ είναι ΑΝΟΙΧΤΗ</button>
-  <small>Αν το ▲ κατεβάζει την πόρτα:</small>
-  <button class="s" onclick="cmd('flipdir')">↕ Αλλαγή φοράς μοτέρ</button>
+  <button class="c" onclick="cmd('setclosed')" data-i18n="setClosed">Εδώ είναι ΚΛΕΙΣΤΗ</button>
+  <button class="o" onclick="cmd('setopen')" data-i18n="setOpen">Εδώ είναι ΑΝΟΙΧΤΗ</button>
+  <small data-i18n="flipHint">Αν το ▲ κατεβάζει την πόρτα:</small>
+  <button class="s" onclick="cmd('flipdir')" data-i18n="flip">↕ Αλλαγή φοράς μοτέρ</button>
 </div>
 
 <div class="card">
-  <b>Πρόγραμμα</b>
+  <b data-i18n="schedule">Πρόγραμμα</b>
   <form id="f">
-    <label>Ώρα ανοίγματος<input type="time" name="open"></label>
-    <label>Ώρα κλεισίματος<input type="time" name="close"></label>
-    <label>Ύψος ανοίγματος (mm, 30-400)<input type="number" step="1" min="30" max="400" name="travel"></label>
-    <label>Ταχύτητα (mm/s, 3-30)<input type="number" step="1" min="3" max="30" name="speed"></label>
-    <button class="s" type="submit">Αποθήκευση</button>
+    <label><span data-i18n="openTime">Ώρα ανοίγματος</span><input type="time" name="open"></label>
+    <label><span data-i18n="closeTime">Ώρα κλεισίματος</span><input type="time" name="close"></label>
+    <label><span data-i18n="travel">Ύψος ανοίγματος (mm, 30-400)</span><input type="number" step="1" min="30" max="400" name="travel"></label>
+    <label><span data-i18n="speed">Ταχύτητα (mm/s, 3-30)</span><input type="number" step="1" min="3" max="30" name="speed"></label>
+    <button class="s" type="submit" data-i18n="save">Αποθήκευση</button>
   </form>
 </div>
 
 <script>
+// ------------------------------------------------------------------ Μεταφράσεις
+// Το ESP32 στέλνει κωδικούς (state, event.code, αιτία εκκίνησης)· εδώ γίνονται κείμενο.
+const I18N = {
+  el: {
+    title: 'Κοτέτσι',
+    heading: '🐔 Πόρτα κοτετσιού',
+    open: 'Άνοιγμα', close: 'Κλείσιμο', stop: '■ Στοπ', setTime: 'Ρύθμιση ώρας από το κινητό',
+    calibration: 'Βαθμονόμηση',
+    calibrationHelp: '▼ μέχρι κάτω, ΣΤΟΠ, «Εδώ είναι ΚΛΕΙΣΤΗ». Μετά ▲ μέχρι πάνω, ΣΤΟΠ, «Εδώ είναι ΑΝΟΙΧΤΗ».',
+    up: '▲ Πάνω', stopCaps: '■ ΣΤΟΠ', down: '▼ Κάτω',
+    setClosed: 'Εδώ είναι ΚΛΕΙΣΤΗ', setOpen: 'Εδώ είναι ΑΝΟΙΧΤΗ',
+    flipHint: 'Αν το ▲ κατεβάζει την πόρτα:', flip: '↕ Αλλαγή φοράς μοτέρ',
+    schedule: 'Πρόγραμμα', openTime: 'Ώρα ανοίγματος', closeTime: 'Ώρα κλεισίματος',
+    travel: 'Ύψος ανοίγματος (mm, 30-400)', speed: 'Ταχύτητα (mm/s, 3-30)', save: 'Αποθήκευση',
+    position: (pos, travel) => `Θέση: ${pos} mm (ανοιχτή = ${travel} mm)`,
+    time: 'Ώρα: ', noTime: 'χωρίς ώρα',
+    approx: ' (κατά προσέγγιση - πάτα Ρύθμιση ώρας)',
+    auto: (o, c) => `Αυτόματα: ανοίγει ${o} · κλείνει ${c}`,
+    states: {
+      closed: 'Κλειστή', open: 'Ανοιχτή', opening: 'Ανοίγει',
+      closing: 'Κλείνει', moving: 'Κινείται', stopped: 'Σταματημένη',
+    },
+    reasons: {
+      power_on: 'μπήκε στο ρεύμα', reset_button: 'κουμπί EN', software: 'επανεκκίνηση λογισμικού',
+      panic: 'ΣΦΑΛΜΑ ΠΡΟΓΡΑΜΜΑΤΟΣ (panic)', watchdog: 'ΚΟΛΛΗΣΕ (watchdog)',
+      brownout: 'ΠΤΩΣΗ ΤΑΣΗΣ (brownout)', unknown: 'άγνωστο',
+    },
+    events: {
+      boot: (t, reason, state) => `Εκκίνηση (${t.reasons[reason] || reason}) - ${t.states[state] || state}`,
+      opening: 'Άνοιγμα', closing: 'Κλείσιμο', stopped: 'Στοπ',
+      closed: 'Κλειστή', opened: 'Ανοιχτή',
+      closed_position_set: 'Ορίστηκε η ΚΛΕΙΣΤΗ θέση',
+      open_position_set: (t, mm) => `Ορίστηκε η ΑΝΟΙΧΤΗ θέση: ${mm} mm`,
+      direction_flipped: 'Άλλαξε η φορά του μοτέρ',
+      settings_saved: 'Αποθηκεύτηκαν ρυθμίσεις',
+      clock_set: 'Η ώρα ρυθμίστηκε από το κινητό',
+    },
+  },
+  en: {
+    title: 'Chicken coop',
+    heading: '🐔 Coop door',
+    open: 'Open', close: 'Close', stop: '■ Stop', setTime: 'Set time from phone',
+    calibration: 'Calibration',
+    calibrationHelp: '▼ all the way down, STOP, “It’s CLOSED here”. Then ▲ all the way up, STOP, “It’s OPEN here”.',
+    up: '▲ Up', stopCaps: '■ STOP', down: '▼ Down',
+    setClosed: 'It’s CLOSED here', setOpen: 'It’s OPEN here',
+    flipHint: 'If ▲ lowers the door:', flip: '↕ Reverse motor direction',
+    schedule: 'Schedule', openTime: 'Opening time', closeTime: 'Closing time',
+    travel: 'Opening height (mm, 30-400)', speed: 'Speed (mm/s, 3-30)', save: 'Save',
+    position: (pos, travel) => `Position: ${pos} mm (open = ${travel} mm)`,
+    time: 'Time: ', noTime: 'not set',
+    approx: ' (approximate - tap Set time)',
+    auto: (o, c) => `Automatic: opens ${o} · closes ${c}`,
+    states: {
+      closed: 'Closed', open: 'Open', opening: 'Opening',
+      closing: 'Closing', moving: 'Moving', stopped: 'Stopped',
+    },
+    reasons: {
+      power_on: 'power on', reset_button: 'EN button', software: 'software restart',
+      panic: 'PROGRAM ERROR (panic)', watchdog: 'FROZE (watchdog)',
+      brownout: 'LOW VOLTAGE (brownout)', unknown: 'unknown',
+    },
+    events: {
+      boot: (t, reason, state) => `Started (${t.reasons[reason] || reason}) - ${t.states[state] || state}`,
+      opening: 'Opening', closing: 'Closing', stopped: 'Stop',
+      closed: 'Closed', opened: 'Opened',
+      closed_position_set: 'Closed position set',
+      open_position_set: (t, mm) => `Open position set: ${mm} mm`,
+      direction_flipped: 'Motor direction reversed',
+      settings_saved: 'Settings saved',
+      clock_set: 'Clock set from phone',
+    },
+  },
+};
+
+const LANG_KEY = 'lang';
 const POLL_MS = 1500;
-let loaded = false;
 const $ = id => document.getElementById(id);
 
+// Ο browser του captive portal σε κάποια κινητά δεν επιτρέπει localStorage.
+const store = {
+  get(k)    { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* απλώς δεν θυμάται */ } },
+};
+
+let lang = store.get(LANG_KEY);
+if (!I18N[lang]) lang = (navigator.language || '').toLowerCase().startsWith('el') ? 'el' : 'en';
+let lastStatus = null;  // τελευταία απάντηση του /api/status
+let loaded = false;  // η φόρμα γεμίζει μία φορά
+
+const t = () => I18N[lang];
+
+function eventText(e) {
+  if (!e) return '';
+  const tr = t(), msg = tr.events[e.code];
+  const text = typeof msg === 'function' ? msg(tr, ...e.args) : (msg || e.code);
+  return e.time ? e.time + ' - ' + text : text;
+}
+
+// ------------------------------------------------------------------ Εμφάνιση
+function applyLanguage() {
+  const tr = t();
+  document.documentElement.lang = lang;
+  document.title = tr.title;
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = tr[el.dataset.i18n]; });
+  document.querySelectorAll('[data-lang]').forEach(b => {
+    b.setAttribute('aria-pressed', b.dataset.lang === lang ? 'true' : 'false');
+  });
+  render();
+}
+
+function render() {
+  if (!lastStatus) return;
+  const tr = t(), d = lastStatus;
+  $('st').textContent  = tr.states[d.state] || d.state;
+  $('pos').textContent = tr.position(d.pos, d.cfg.travel);
+  $('tm').textContent  = tr.time + (d.time || tr.noTime);
+  if (d.approx) {
+    const w = document.createElement('span');
+    w.className = 'w';
+    w.textContent = tr.approx;
+    $('tm').appendChild(w);
+  }
+  $('sch').textContent = tr.auto(d.cfg.open, d.cfg.close);
+  $('ev').textContent  = eventText(d.event);
+}
+
+function setLanguage(l) {
+  if (!I18N[l]) return;
+  lang = l;
+  store.set(LANG_KEY, l);
+  applyLanguage();
+}
+
+// ------------------------------------------------------------------ API
 function post(path, data) {
   return fetch('/api/' + path, { method: 'POST', body: data ? new URLSearchParams(data) : undefined });
 }
@@ -75,17 +216,8 @@ function setTime(){ post('settime', { epoch: Math.floor(Date.now() / 1000) }).th
 
 function upd() {
   fetch('/api/status').then(r => r.json()).then(d => {
-    $('st').textContent  = d.state;
-    $('pos').textContent = 'Θέση: ' + d.pos + ' mm (ανοιχτή = ' + d.cfg.travel + ' mm)';
-    $('tm').textContent  = 'Ώρα: ' + d.time;
-    if (d.approx) {
-      const w = document.createElement('span');
-      w.className = 'w';
-      w.textContent = ' (κατά προσέγγιση - πάτα Ρύθμιση ώρας)';
-      $('tm').appendChild(w);
-    }
-    $('sch').textContent = 'Αυτόματα: ανοίγει ' + d.cfg.open + ' · κλείνει ' + d.cfg.close;
-    $('ev').textContent  = d.event;
+    lastStatus = d;
+    render();
     if (!loaded) {
       loaded = true;
       const f = $('f');
@@ -98,7 +230,9 @@ $('f').onsubmit = e => {
   e.preventDefault();
   post('settings', new FormData(e.target)).then(() => { loaded = false; upd(); }).catch(() => {});
 };
+document.querySelectorAll('[data-lang]').forEach(b => { b.onclick = () => setLanguage(b.dataset.lang); });
 
+applyLanguage();
 upd();
 setInterval(upd, POLL_MS);
 </script>

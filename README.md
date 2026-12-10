@@ -22,6 +22,7 @@ The coop has no internet, so the ESP32 runs its **own Wi-Fi access point** with 
 
 - **Fully offline.** It needs no internet, cloud, RTC module or limit switches: just the ESP32, a driver and a motor.
 - **Captive-portal web UI.** Join the `Kotetsi` Wi-Fi and the page opens automatically (or go to `http://192.168.4.1`).
+- **Greek and English.** The **ΕΛ | EN** switch changes the page language, and the phone remembers the choice.
 - **Daily schedule.** It opens and closes at set times, including close times after midnight.
 - **Smooth, reliable motion.** Steps come from a **hardware-timer ISR** with a trapezoidal speed profile. *Stop* works instantly even while the web server is busy.
 - **Self-zeroing.** On every close, the motor is switched off and the door settles on its own weight, so the position count starts from 0 again each night.
@@ -102,17 +103,18 @@ Before your first build, **set your own Wi-Fi password**: copy [`include/secrets
 
 1. Join the Wi-Fi network **`Kotetsi`** from your phone.
 2. The page opens by itself. If it doesn't, browse to **`http://192.168.4.1`**. Turn off mobile data if the phone keeps leaving the network.
-3. Tap **"Ρύθμιση ώρας από το κινητό"** to set the clock from the phone.
+3. Tap **EN** at the top right to switch the page to English (it starts in your phone's language).
+4. Tap **Set time from phone** to set the clock.
 
 ### 3. Calibrate (once)
 
-1. **▼ Κάτω** until the door is fully down, then **■ ΣΤΟΠ** → **«Εδώ είναι ΚΛΕΙΣΤΗ»** (set as closed).
-2. **▲ Πάνω** until the door is fully up, then **■ ΣΤΟΠ** → **«Εδώ είναι ΑΝΟΙΧΤΗ»** (set as open). This stores the travel height.
-3. If ▲ lowers the door, tap **↕ Αλλαγή φοράς μοτέρ** (flip direction) once.
+1. **▼ Down** until the door is fully down, then **■ STOP** → **It's CLOSED here**.
+2. **▲ Up** until the door is fully up, then **■ STOP** → **It's OPEN here**. This stores the travel height.
+3. If ▲ lowers the door, tap **↕ Reverse motor direction** once.
 
 ### 4. Set the schedule
 
-In **Πρόγραμμα** (Schedule), set the opening time, the closing time, the opening height (30–400 mm) and the speed (3–30 mm/s). The new schedule applies immediately.
+In **Schedule**, set the opening time, the closing time, the opening height (30–400 mm) and the speed (3–30 mm/s). The new schedule applies immediately.
 
 ## Project structure
 

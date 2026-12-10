@@ -47,7 +47,7 @@ bool SystemClock::minuteOfDay(int& out) const {
 
 String SystemClock::nowText() const {
   tm local;
-  if (!getLocalTime(&local, kGetTimeTimeoutMs)) return "χωρίς ώρα";
+  if (!getLocalTime(&local, kGetTimeTimeoutMs)) return String();
   char buf[24];
   strftime(buf, sizeof buf, "%d/%m %H:%M", &local);
   return String(buf);
