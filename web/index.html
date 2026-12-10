@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Κοτέτσι</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:480px;margin:auto;padding:12px;background:#f6f4ee;color:#222}
+h1{font-size:1.4em}
+.card{background:#fff;border-radius:12px;padding:14px;margin:10px 0;box-shadow:0 1px 3px #0002}
+.st{font-size:1.6em;font-weight:700}
+button{font-size:1.1em;padding:12px;border:0;border-radius:10px;margin:4px 0;width:100%;color:#fff}
+.o{background:#2e7d32}.c{background:#c62828}.s{background:#555}.b{background:#1565c0}
+.row{display:flex;gap:6px}.row button{flex:1}
+label{display:block;margin-top:8px}
+input,select{font-size:1em;padding:6px;width:100%;box-sizing:border-box}
+.w{color:#c62828;font-weight:600}
+small{color:#666}
+</style>
+</head>
+<body>
+<h1>🐔 Πόρτα κοτετσιού</h1>
+
+<div class="card">
+  <div class="st" id="st">...</div>
+  <div id="pos"></div>
+  <div id="tm"></div>
+  <div id="sch"></div>
+  <small id="ev"></small>
+</div>
+
+<div class="card">
+  <button class="o" onclick="cmd('open')">Άνοιγμα</button>
+  <button class="c" onclick="cmd('close')">Κλείσιμο</button>
+  <button class="s" onclick="cmd('stop')">■ Στοπ</button>
+  <button class="s" onclick="setTime()">Ρύθμιση ώρας από το κινητό</button>
+</div>
+
+<div class="card">
+  <b>Βαθμονόμηση</b><br>
+  <small>▼ μέχρι κάτω, ΣΤΟΠ, «Εδώ είναι ΚΛΕΙΣΤΗ». Μετά ▲ μέχρι πάνω, ΣΤΟΠ, «Εδώ είναι ΑΝΟΙΧΤΗ».</small>
+  <div class="row">
+    <button class="b" onclick="jog(1)">▲ Πάνω</button>
+    <button class="s" onclick="cmd('stop')">■ ΣΤΟΠ</button>
+    <button class="b" onclick="jog(-1)">▼ Κάτω</button>
+  </div>
+  <button class="c" onclick="cmd('setclosed')">Εδώ είναι ΚΛΕΙΣΤΗ</button>
+  <button class="o" onclick="cmd('setopen')">Εδώ είναι ΑΝΟΙΧΤΗ</button>
+  <small>Αν το ▲ κατεβάζει την πόρτα:</small>
+  <button class="s" onclick="cmd('flipdir')">↕ Αλλαγή φοράς μοτέρ</button>
+</div>
+
+<div class="card">
+  <b>Πρόγραμμα</b>
+  <form id="f">
+    <label>Ώρα ανοίγματος<input type="time" name="open"></label>
+    <label>Ώρα κλεισίματος<input type="time" name="close"></label>
+    <label>Ύψος ανοίγματος (mm, 30-400)<input type="number" step="1" min="30" max="400" name="travel"></label>
+    <label>Ταχύτητα (mm/s, 3-30)<input type="number" step="1" min="3" max="30" name="speed"></label>
+    <button class="s" type="submit">Αποθήκευση</button>
+  </form>
+</div>
+
+<script>
+const POLL_MS = 1500;
+let loaded = false;
+const $ = id => document.getElementById(id);
+
+function post(path, data) {
+  return fetch('/api/' + path, { method: 'POST', body: data ? new URLSearchParams(data) : undefined });
+}
+function cmd(c)   { post(c).then(upd).catch(() => {}); }
+function jog(d)   { post('jog', { dir: d }).then(upd).catch(() => {}); }
+function setTime(){ post('settime', { epoch: Math.floor(Date.now() / 1000) }).then(upd).catch(() => {}); }
+
+function upd() {
+  fetch('/api/status').then(r => r.json()).then(d => {
+    $('st').textContent  = d.state;
+    $('pos').textContent = 'Θέση: ' + d.pos + ' mm (ανοιχτή = ' + d.cfg.travel + ' mm)';
+    $('tm').textContent  = 'Ώρα: ' + d.time;
+    if (d.approx) {
+      const w = document.createElement('span');
+      w.className = 'w';
+      w.textContent = ' (κατά προσέγγιση - πάτα Ρύθμιση ώρας)';
+      $('tm').appendChild(w);
+    }
+    $('sch').textContent = 'Αυτόματα: ανοίγει ' + d.cfg.open + ' · κλείνει ' + d.cfg.close;
+    $('ev').textContent  = d.event;
+    if (!loaded) {
+      loaded = true;
+      const f = $('f');
+      for (const k in d.cfg) { if (f[k]) f[k].value = d.cfg[k]; }
+    }
+  }).catch(() => {});
+}
+
+$('f').onsubmit = e => {
+  e.preventDefault();
+  post('settings', new FormData(e.target)).then(() => { loaded = false; upd(); }).catch(() => {});
+};
+
+upd();
+setInterval(upd, POLL_MS);
+</script>
+</body>
+</html>
