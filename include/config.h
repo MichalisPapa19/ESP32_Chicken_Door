@@ -8,12 +8,22 @@
 
 #include <cstdint>
 
+// Ο πραγματικός κωδικός του WiFi μπαίνει στο include/secrets.h, που δεν ανεβαίνει
+// στο git (βλ. include/secrets.example.h). Χωρίς αυτό ισχύει ο κωδικός "password".
+#if __has_include("secrets.h")
+#include "secrets.h"
+#else
+namespace secrets {
+constexpr char kApPassword[] = "password";
+}  // namespace secrets
+#endif
+
 namespace config {
 
 // ----------------------------------------------------------------- Δίκτυο
-constexpr char     kApSsid[]     = "Kotetsi";
-constexpr char     kApPassword[] = "password";  // τουλάχιστον 8 χαρακτήρες - άλλαξέ τον
-constexpr uint16_t kHttpPort     = 80;
+constexpr char        kApSsid[]   = "Kotetsi";
+constexpr const char* kApPassword = secrets::kApPassword;  // τουλάχιστον 8 χαρακτήρες
+constexpr uint16_t    kHttpPort   = 80;
 constexpr uint16_t kDnsPort      = 53;
 constexpr uint32_t kSerialBaud   = 115200;
 

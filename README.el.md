@@ -50,7 +50,7 @@ pio run -t upload        # upload (κράτα το BOOT αν μείνει στο
 pio device monitor       # σειριακή, 115200
 ```
 
-Πριν το πρώτο build άλλαξε τον κωδικό του WiFi (`kApPassword`) στο [`include/config.h`](include/config.h).
+Πριν το πρώτο build βάλε δικό σου κωδικό WiFi: αντέγραψε το [`include/secrets.example.h`](include/secrets.example.h) σε `include/secrets.h` και άλλαξε το `kApPassword` (τουλάχιστον 8 χαρακτήρες). Το `secrets.h` δεν ανεβαίνει στο git. Χωρίς αυτό ο κωδικός είναι `password`.
 
 ## Χρήση
 

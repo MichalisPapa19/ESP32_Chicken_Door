@@ -180,7 +180,7 @@ curl http://192.168.4.1/api/status
 
 | Constant | Default | Meaning |
 |---|---|---|
-| `kApSsid` / `kApPassword` | `Kotetsi` / `password` | Access point. **Change the password** |
+| `kApSsid` / `kApPassword` | `Kotetsi` / `password` | Access point. Set your own password in `include/secrets.h` (git-ignored, copy from `secrets.example.h`) |
 | `kTimezone` | Greece | POSIX TZ string |
 | `kPinStep` / `kPinDir` / `kPinEnable` / `kPinLed` | 25 / 26 / 27 / 2 | Pins |
 | `kDrumDiameterMm` | 19.5 | Effective drum diameter (drum + cable) |

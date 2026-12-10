@@ -96,7 +96,7 @@ pio device monitor       # serial log, 115200 baud
 
 The control page (`web/index.html`) is embedded in the firmware at build time, so there is no separate filesystem upload.
 
-Before your first build, open [`include/config.h`](include/config.h) and **change the Wi-Fi password** (`kApPassword`, at least 8 characters).
+Before your first build, **set your own Wi-Fi password**: copy [`include/secrets.example.h`](include/secrets.example.h) to `include/secrets.h` and change `kApPassword` (at least 8 characters). `secrets.h` is git-ignored; without it the password is `password`.
 
 ### 2. Connect
 
