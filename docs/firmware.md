@@ -63,7 +63,7 @@ Generic stepper libraries driven from `loop()` stuttered here: the Wi-Fi stack a
 - **Portability:** it compiles against both the Arduino-ESP32 **2.x** and **3.x** timer APIs (`ESP_ARDUINO_VERSION_MAJOR`).
 - **Setup times:** DIR is set 20 µs before the first step, and EN is given 5 ms to settle.
 
-At the maximum speed of 30 mm/s the step rate is ≈ 780 steps/s. That is a small fraction of the 25 kHz tick, so speed resolution is fine.
+At the maximum speed of 12 mm/s the step rate is ≈ 5,270 steps/s (≈ 200 motor RPM through the 28:1 gearbox). The pulse is high for one 40 µs tick, so up to ≈ 12,500 steps/s it also stays low for at least one tick, as the A4988 needs. There is a comfortable margin.
 
 ## Door state machine (`door_controller.cpp`)
 
@@ -80,8 +80,9 @@ stateDiagram-v2
 
 - Position `0` means **closed**. `openSteps() = travelMm × stepsPerMm` means **open**.
 - While a move runs, only `stop()` is accepted. Other commands are ignored.
-- When a move ends at position 0, the driver is **disabled**. The door rests on its own weight and the count stays honest.
-- At boot with `kHoldOpen = true`, the position is set to **0**: the unpowered motor could not have held the door, so it must be down. With a counterweight (`kHoldOpen = false`), the saved position is restored instead.
+- With `kHoldOpen = false` (default: the worm gearbox is self-locking), the driver is **disabled** after every move and the position is saved to flash. At boot the saved position is restored.
+- With `kHoldOpen = true` (direct drive, no gearbox), the motor stays energised while open and is disabled only at position 0. At boot the position is set to **0**: the unpowered motor could not have held the door, so it must be down.
+- A power cut *during* a move leaves the saved position stale. Recalibrate if that happens.
 - **Calibration:**
   - `markClosedHere()` sets position 0.
   - `markOpenHere()` stores the current height as `travelMm` (must be > 30 mm).
@@ -137,7 +138,7 @@ The base URL is `http://192.168.4.1`. Commands are `POST` with form-encoded para
 | POST | `/api/setclosed` | — | Current position = closed (0) |
 | POST | `/api/setopen` | — | Current position = open (stores travel) |
 | POST | `/api/flipdir` | — | Invert motor direction |
-| POST | `/api/settings` | `open`, `close` (`HH:MM`), `travel` (30–400 mm), `speed` (3–30 mm/s) | Save settings (values out of range are ignored) |
+| POST | `/api/settings` | `open`, `close` (`HH:MM`), `travel` (30–400 mm), `speed` (3–12 mm/s) | Save settings (values out of range are ignored) |
 | POST | `/api/settime` | `epoch` (s, UTC) | Set the clock |
 | * | anything else | — | `302` redirect to the portal |
 
@@ -199,12 +200,13 @@ curl http://192.168.4.1/api/status
 | `kApSsid` / `kApPassword` | `Kotetsi` / `password` | Access point. Set your own password in `include/secrets.h` (git-ignored, copy from `secrets.example.h`) |
 | `kTimezone` | Greece | POSIX TZ string |
 | `kPinStep` / `kPinDir` / `kPinEnable` / `kPinLed` | 25 / 26 / 27 / 2 | Pins |
-| `kDrumDiameterMm` | 19.5 | Effective drum diameter (drum + cable) |
+| `kDrumDiameterMm` | 32.5 | Effective drum diameter (drum + string) |
+| `kGearRatio` | 28 | Worm gearbox ratio |
 | `kMicrosteps` | 8 | Must match MS1–MS3 wiring |
 | `kJogSpeedMmS` / `kJogLimitMm` | 8 / 400 | Calibration jog |
 | `kAccelMmS2` | 40 | Ramp |
-| `kHoldOpen` | `true` | Keep the motor energised while open |
-| `kTravelMinMm` … `kSpeedMaxMmS` | 30–400 mm, 3–30 mm/s | Accepted setting ranges |
+| `kHoldOpen` | `false` | `true` keeps the motor energised while open (only without a self-locking gearbox) |
+| `kTravelMinMm` … `kSpeedMaxMmS` | 30–400 mm, 3–12 mm/s | Accepted setting ranges |
 | `kDefaultOpenMinute` / `kDefaultCloseMinute` | 07:00 / 20:00 | Factory schedule |
 | `kScheduleCheckIntervalMs` | 5000 | Scheduler period |
 | `kClockSaveIntervalMs` | 600000 | Clock save period |

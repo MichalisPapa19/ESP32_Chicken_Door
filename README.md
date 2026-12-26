@@ -8,7 +8,7 @@
 
 **[Ελληνικά](README.el.md)** · English
 
-A stand-alone automatic door for a chicken coop. An **ESP32** drives a **NEMA17 stepper** through an **A4988** driver. The motor winds a bicycle brake cable onto a 3D-printed drum to lift the door, and lets it out to lower it. The door closes under its own weight.
+A stand-alone automatic door for a chicken coop. An **ESP32** drives a **NEMA17 stepper** through an **A4988** driver. Through a 3D-printed **28:1 worm gearbox**, the motor winds a string onto a drum to lift the door, and lets it out to lower it. The worm gear does not back-drive, so the door stays put with the motor switched off.
 
 The coop has no internet, so the ESP32 runs its **own Wi-Fi access point** with a captive portal. Connect a phone and the control page opens by itself. From there you can open or close the door, calibrate it, and set a daily schedule.
 
@@ -25,7 +25,7 @@ The coop has no internet, so the ESP32 runs its **own Wi-Fi access point** with 
 - **Greek and English.** The **ΕΛ | EN** switch changes the page language, and the phone remembers the choice.
 - **Daily schedule.** It opens and closes at set times, including close times after midnight.
 - **Smooth, reliable motion.** Steps come from a **hardware-timer ISR** with a trapezoidal speed profile. *Stop* works instantly even while the web server is busy.
-- **Self-zeroing.** On every close, the motor is switched off and the door settles on its own weight, so the position count starts from 0 again each night.
+- **No holding current.** The self-locking worm gearbox holds the door, so the motor is switched off after every move. The position is saved to flash after each move.
 - **Survives power cuts.** Settings, position and the clock are stored in flash (NVS). After a reboot the door **never moves on its own**; it waits for the next schedule change.
 - **Calibration from the phone.** Jog ▲/▼, mark *closed* and *open*, and flip the motor direction if the cable is wound the other way.
 - **Status LED.** It blinks while the door moves and stays on while the door is open.
@@ -41,13 +41,14 @@ flowchart LR
         PSU --> A4988["A4988 driver"]
         ESP32 -- "STEP / DIR / EN" --> A4988
     end
-    A4988 --> Motor["NEMA17<br/>42BYGHW208"] --> Drum["Winch drum Ø18"] -- "bicycle cable" --> Door["Printed door<br/>≈ 210 g"]
+    A4988 --> Motor["NEMA17<br/>42BYGHW208"] --> Gear["Worm gearbox<br/>28:1"] --> Drum["Drum Ø30"] -- "string" --> Door["Printed door<br/>≈ 210 g"]
 ```
 
 | Item | Value |
 |---|---|
-| Drum (effective Ø, incl. cable) | 19.5 mm → 61.3 mm of cable per revolution |
-| Resolution | 200 steps × 1/8 microstep = 1600 µsteps/rev ≈ **26.1 µsteps/mm** |
+| Drum (effective Ø, incl. string) | 32.5 mm → 102.1 mm of string per drum revolution |
+| Gearbox | Worm 28:1 → 3.65 mm per motor revolution |
+| Resolution | 200 steps × 1/8 microstep = 1600 µsteps/rev ≈ **438.8 µsteps/mm** |
 | Default travel / speed | 250 mm at 12 mm/s (≈ 21 s per open/close) |
 | Jog speed (calibration) | 8 mm/s, auto-stops after 400 mm |
 | Acceleration | 40 mm/s² |
@@ -114,7 +115,7 @@ Before your first build, **set your own Wi-Fi password**: copy [`include/secrets
 
 ### 4. Set the schedule
 
-In **Schedule**, set the opening time, the closing time, the opening height (30–400 mm) and the speed (3–30 mm/s). The new schedule applies immediately.
+In **Schedule**, set the opening time, the closing time, the opening height (30–400 mm) and the speed (3–12 mm/s). The new schedule applies immediately.
 
 ## Project structure
 

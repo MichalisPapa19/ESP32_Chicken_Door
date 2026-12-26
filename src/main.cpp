@@ -1,12 +1,3 @@
-/**
- * @file main.cpp
- * @brief Αυτόματη πόρτα κοτετσιού - ESP32 + A4988 + NEMA17 (42BYGHW208)
- *        + τύμπανο (καρούλι) με ντίζα / συρματόσχοινο.
- *
- * Εδώ γίνεται μόνο η σύνδεση των modules και ο κύκλος loop().
- * Λειτουργία και βαθμονόμηση: βλ. README.md.
- */
-
 #include <Arduino.h>
 
 #include "captive_portal.h"

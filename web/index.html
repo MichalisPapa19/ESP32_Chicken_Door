@@ -66,7 +66,7 @@ small{color:#666}
     <label><span data-i18n="openTime">Ώρα ανοίγματος</span><input type="time" name="open"></label>
     <label><span data-i18n="closeTime">Ώρα κλεισίματος</span><input type="time" name="close"></label>
     <label><span data-i18n="travel">Ύψος ανοίγματος (mm, 30-400)</span><input type="number" step="1" min="30" max="400" name="travel"></label>
-    <label><span data-i18n="speed">Ταχύτητα (mm/s, 3-30)</span><input type="number" step="1" min="3" max="30" name="speed"></label>
+    <label><span data-i18n="speed">Ταχύτητα (mm/s, 3-12)</span><input type="number" step="1" min="3" max="12" name="speed"></label>
     <button class="s" type="submit" data-i18n="save">Αποθήκευση</button>
   </form>
 </div>
@@ -85,7 +85,7 @@ const I18N = {
     setClosed: 'Εδώ είναι ΚΛΕΙΣΤΗ', setOpen: 'Εδώ είναι ΑΝΟΙΧΤΗ',
     flipHint: 'Αν το ▲ κατεβάζει την πόρτα:', flip: '↕ Αλλαγή φοράς μοτέρ',
     schedule: 'Πρόγραμμα', openTime: 'Ώρα ανοίγματος', closeTime: 'Ώρα κλεισίματος',
-    travel: 'Ύψος ανοίγματος (mm, 30-400)', speed: 'Ταχύτητα (mm/s, 3-30)', save: 'Αποθήκευση',
+    travel: 'Ύψος ανοίγματος (mm, 30-400)', speed: 'Ταχύτητα (mm/s, 3-12)', save: 'Αποθήκευση',
     position: (pos, travel) => `Θέση: ${pos} mm (ανοιχτή = ${travel} mm)`,
     time: 'Ώρα: ', noTime: 'χωρίς ώρα',
     approx: ' (κατά προσέγγιση - πάτα Ρύθμιση ώρας)',
@@ -120,7 +120,7 @@ const I18N = {
     setClosed: 'It’s CLOSED here', setOpen: 'It’s OPEN here',
     flipHint: 'If ▲ lowers the door:', flip: '↕ Reverse motor direction',
     schedule: 'Schedule', openTime: 'Opening time', closeTime: 'Closing time',
-    travel: 'Opening height (mm, 30-400)', speed: 'Speed (mm/s, 3-30)', save: 'Save',
+    travel: 'Opening height (mm, 30-400)', speed: 'Speed (mm/s, 3-12)', save: 'Save',
     position: (pos, travel) => `Position: ${pos} mm (open = ${travel} mm)`,
     time: 'Time: ', noTime: 'not set',
     approx: ' (approximate - tap Set time)',

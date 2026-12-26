@@ -39,25 +39,28 @@ constexpr uint8_t kPinEnable = 27;  // A4988: LOW = ενεργό
 constexpr uint8_t kPinLed    = 2;
 
 // ----------------------------------------------------------------- Μηχανική
-constexpr float kDrumDiameterMm = 19.5f;  // τύμπανο 18 mm + ντίζα 1.5 mm (κέντρο σύρματος)
+constexpr float kDrumDiameterMm  = 32.5f;  // τύμπανο 30 mm + σπάγκος 2.5 mm
+constexpr float kGearRatio       = 28.0f;  // μειωτήρας ατέρμονα 28:1
 constexpr float kFullStepsPerRev = 200.0f;
-constexpr float kMicrosteps      = 8.0f;  // 1/8 βήμα (MS1 = MS2 = 3.3V)
+constexpr float kMicrosteps      = 8.0f;   // 1/8 βήμα (MS1 = MS2 = 3.3V)
 constexpr float kPi              = 3.14159265f;
-constexpr float kMmPerRev        = kPi * kDrumDiameterMm;                         // ≈ 61.3 mm
-constexpr float kStepsPerMm      = kFullStepsPerRev * kMicrosteps / kMmPerRev;  // ≈ 42.4
+constexpr float kMmPerRev        = kPi * kDrumDiameterMm / kGearRatio;            // ≈ 3.65 mm ανά στροφή μοτέρ
+constexpr float kStepsPerMm      = kFullStepsPerRev * kMicrosteps / kMmPerRev;  // ≈ 438.8
 
 constexpr float kJogSpeedMmS = 8.0f;    // ▲ / ▼ στη βαθμονόμηση
 constexpr float kJogLimitMm  = 400.0f;  // ασφάλεια: το ▲ / ▼ σταματά μόνο του μετά από τόσα mm
 constexpr float kAccelMmS2   = 40.0f;   // ομαλό ξεκίνημα / σταμάτημα
 
-/// true: το μοτέρ κρατά την πόρτα ανοιχτή (αλλιώς πέφτει). false μόνο με αντίβαρο.
-constexpr bool kHoldOpen = true;
+/// true: το μοτέρ μένει με ρεύμα για να κρατά την πόρτα ανοιχτή.
+/// false: το μοτέρ σβήνει όταν σταματά· μόνο με μηχανισμό που δεν γυρίζει ανάποδα
+/// (ατέρμονας) ή με αντίβαρο. Τότε η θέση επανέρχεται από τη flash μετά την εκκίνηση.
+constexpr bool kHoldOpen = false;
 
 // ----------------------------------------------------------------- Όρια ρυθμίσεων
 constexpr float kTravelMinMm = 30.0f;
 constexpr float kTravelMaxMm = 400.0f;
 constexpr float kSpeedMinMmS = 3.0f;
-constexpr float kSpeedMaxMmS = 30.0f;
+constexpr float kSpeedMaxMmS = 12.0f;  // ≈ 5.270 βήματα/s· ασφαλές όριο του stepper ISR ~12.500
 
 // ----------------------------------------------------------------- Προεπιλογές
 constexpr int   kDefaultOpenMinute  = 7 * 60;

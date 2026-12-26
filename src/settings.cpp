@@ -16,6 +16,9 @@ constexpr char kKeyEpoch[]    = "epoch";
 constexpr bool kReadOnly  = true;
 constexpr bool kReadWrite = false;
 
+/// Τιμές από παλιότερο firmware μπορεί να είναι εκτός των σημερινών ορίων.
+float clampTo(float v, float lo, float hi) { return v < lo ? lo : (v > hi ? hi : v); }
+
 }  // namespace
 
 Settings SettingsStore::load() {
@@ -28,6 +31,8 @@ Settings SettingsStore::load() {
   s.speedMmS        = prefs_.getFloat(kKeySpeed, defaults.speedMmS);
   s.invertDirection = prefs_.getBool(kKeyInvert, defaults.invertDirection);
   prefs_.end();
+
+  s.speedMmS = clampTo(s.speedMmS, config::kSpeedMinMmS, config::kSpeedMaxMmS);
   return s;
 }
 
